@@ -16,6 +16,7 @@ from telegram.error import BadRequest, NetworkError, TimedOut
 from telegram.ext import Application, ContextTypes, MessageHandler, filters
 from telegram.request import HTTPXRequest
 
+from nanobot import __app_name__
 from nanobot.bus.events import OutboundMessage
 from nanobot.bus.queue import MessageBus
 from nanobot.channels.base import BaseChannel
@@ -206,15 +207,12 @@ class TelegramChannel(BaseChannel):
 
     # Commands registered with Telegram's command menu
     BOT_COMMANDS = [
-        BotCommand("start", "Start the bot"),
-        BotCommand("new", "Start a new conversation"),
-        BotCommand("stop", "Stop the current task"),
-        BotCommand("restart", "Restart the bot"),
-        BotCommand("status", "Show bot status"),
-        BotCommand("dream", "Run Dream memory consolidation now"),
-        BotCommand("dream_log", "Show the latest Dream memory change"),
-        BotCommand("dream_restore", "Restore Dream memory to an earlier version"),
-        BotCommand("help", "Show available commands"),
+        BotCommand("start", "Bat dau va xem huong dan nhanh"),
+        BotCommand("new", "Tao hoi thoai moi"),
+        BotCommand("stop", "Dung cong viec dang chay"),
+        BotCommand("restart", "Khoi dong lai bot"),
+        BotCommand("status", "Xem thong tin runtime"),
+        BotCommand("help", "Xem danh sach lenh"),
     ]
 
     @classmethod
@@ -257,13 +255,21 @@ class TelegramChannel(BaseChannel):
 
     @staticmethod
     def _normalize_telegram_command(content: str) -> str:
-        """Map Telegram-safe command aliases back to canonical nanobot commands."""
+        """Map command alias sang bo lenh toi gian cua low-vi-bot."""
         if not content.startswith("/"):
             return content
-        if content == "/dream_log" or content.startswith("/dream_log "):
-            return content.replace("/dream_log", "/dream-log", 1)
-        if content == "/dream_restore" or content.startswith("/dream_restore "):
-            return content.replace("/dream_restore", "/dream-restore", 1)
+        aliases = {
+            "/moi": "/new",
+            "/dung": "/stop",
+            "/khoidonglai": "/restart",
+            "/khoi_dong_lai": "/restart",
+            "/trangthai": "/status",
+            "/trang_thai": "/status",
+            "/trogiup": "/help",
+        }
+        for alias, canonical in aliases.items():
+            if content == alias or content.startswith(alias + " "):
+                return content.replace(alias, canonical, 1)
         return content
 
     async def start(self) -> None:
@@ -304,17 +310,11 @@ class TelegramChannel(BaseChannel):
         self._app.add_handler(MessageHandler(filters.Regex(r"^/start(?:@\w+)?$"), self._on_start))
         self._app.add_handler(
             MessageHandler(
-                filters.Regex(r"^/(new|stop|restart|status|dream)(?:@\w+)?(?:\s+.*)?$"),
+                filters.Regex(r"^/(new|stop|restart|status|moi|dung|khoidonglai|khoi_dong_lai|trangthai|trang_thai)(?:@\w+)?(?:\s+.*)?$"),
                 self._forward_command,
             )
         )
-        self._app.add_handler(
-            MessageHandler(
-                filters.Regex(r"^/(dream-log|dream_log|dream-restore|dream_restore)(?:@\w+)?(?:\s+.*)?$"),
-                self._forward_command,
-            )
-        )
-        self._app.add_handler(MessageHandler(filters.Regex(r"^/help(?:@\w+)?$"), self._on_help))
+        self._app.add_handler(MessageHandler(filters.Regex(r"^/(help|trogiup)(?:@\w+)?$"), self._on_help))
 
         # Add message handler for text, photos, voice, documents, and locations
         self._app.add_handler(
@@ -520,7 +520,7 @@ class TelegramChannel(BaseChannel):
                 reply_parameters=reply_params,
                 **(thread_kwargs or {}),
             )
-        except Exception as e:
+        except BadRequest as e:
             logger.warning("HTML parse failed, falling back to plain text: {}", e)
             try:
                 await self._call_with_retry(
@@ -567,7 +567,7 @@ class TelegramChannel(BaseChannel):
                     chat_id=int_chat_id, message_id=buf.message_id,
                     text=html, parse_mode="HTML",
                 )
-            except Exception as e:
+            except BadRequest as e:
                 if self._is_not_modified_error(e):
                     logger.debug("Final stream edit already applied for {}", chat_id)
                     self._stream_bufs.pop(chat_id, None)
@@ -641,9 +641,9 @@ class TelegramChannel(BaseChannel):
 
         user = update.effective_user
         await update.message.reply_text(
-            f"👋 Hi {user.first_name}! I'm nanobot.\n\n"
-            "Send me a message and I'll respond!\n"
-            "Type /help to see available commands."
+            f"Xin chao {user.first_name}! Toi la {__app_name__}.\n\n"
+            "Toi duoc toi gian de lam viec tot hon voi model nho, local va tool loop gon.\n"
+            "Gui tin nhan bat ky de bat dau, hoac go /help de xem lenh san co."
         )
 
     async def _on_help(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

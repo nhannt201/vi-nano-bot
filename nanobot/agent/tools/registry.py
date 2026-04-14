@@ -71,20 +71,20 @@ class ToolRegistry:
         tool = self._tools.get(name)
         if not tool:
             return None, params, (
-                f"Error: Tool '{name}' not found. Available: {', '.join(self.tool_names)}"
+                f"Error: Khong tim thay tool '{name}'. Co san: {', '.join(self.tool_names)}"
             )
 
         cast_params = tool.cast_params(params)
         errors = tool.validate_params(cast_params)
         if errors:
             return tool, cast_params, (
-                f"Error: Invalid parameters for tool '{name}': " + "; ".join(errors)
+                f"Error: Tham so khong hop le cho tool '{name}': " + "; ".join(errors)
             )
         return tool, cast_params, None
 
     async def execute(self, name: str, params: dict[str, Any]) -> Any:
         """Execute a tool by name with given parameters."""
-        _HINT = "\n\n[Analyze the error above and try a different approach.]"
+        _HINT = "\n\n[Hay phan tich loi phia tren va thu mot cach khac.]"
         tool, params, error = self.prepare_call(name, params)
         if error:
             return error + _HINT
@@ -96,7 +96,7 @@ class ToolRegistry:
                 return result + _HINT
             return result
         except Exception as e:
-            return f"Error executing {name}: {str(e)}" + _HINT
+            return f"Error khi chay {name}: {str(e)}" + _HINT
 
     @property
     def tool_names(self) -> list[str]:

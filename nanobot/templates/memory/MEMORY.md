@@ -1,23 +1,5 @@
-# Long-term Memory
+# Ghi nhớ dài hạn
 
-This file stores important information that should persist across sessions.
-
-## User Information
-
-(Important facts about the user)
-
-## Preferences
-
-(User preferences learned over time)
-
-## Project Context
-
-(Information about ongoing projects)
-
-## Important Notes
-
-(Things to remember)
-
----
-
-*This file is automatically updated by nanobot when important information should be remembered.*
+- Ghi các thông tin ổn định, hữu ích qua nhiều phiên làm việc.
+- Không ghi lại toàn bộ hội thoại.
+- Ưu tiên các fact ngắn, rõ và có thể tái sử dụng.

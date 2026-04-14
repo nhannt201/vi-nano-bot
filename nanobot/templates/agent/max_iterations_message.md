@@ -1,1 +1,1 @@
-I reached the maximum number of tool call iterations ({{ max_iterations }}) without completing the task. You can try breaking the task into smaller steps.
+Tôi đã chạm giới hạn số vòng tool-call ({max_iterations}). Hãy thu hẹp yêu cầu hoặc chia nhỏ bài toán rồi thử lại.

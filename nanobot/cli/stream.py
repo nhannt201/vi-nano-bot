@@ -14,7 +14,7 @@ from rich.live import Live
 from rich.markdown import Markdown
 from rich.text import Text
 
-from nanobot import __logo__
+from nanobot import __app_name__, __logo__
 
 
 def _make_console() -> Console:
@@ -26,7 +26,7 @@ class ThinkingSpinner:
 
     def __init__(self, console: Console | None = None):
         c = console or _make_console()
-        self._spinner = c.status("[dim]nanobot is thinking...[/dim]", spinner="dots")
+        self._spinner = c.status(f"[dim]{__app_name__} dang suy nghi...[/dim]", spinner="dots")
         self._active = False
 
     def __enter__(self):

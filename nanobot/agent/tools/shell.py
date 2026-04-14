@@ -20,13 +20,13 @@ _IS_WINDOWS = sys.platform == "win32"
 
 @tool_parameters(
     tool_parameters_schema(
-        command=StringSchema("The shell command to execute"),
-        working_dir=StringSchema("Optional working directory for the command"),
+        command=StringSchema("Lenh shell can chay"),
+        working_dir=StringSchema("Thu muc lam viec cho lenh (khong bat buoc)"),
         timeout=IntegerSchema(
             60,
             description=(
-                "Timeout in seconds. Increase for long-running commands "
-                "like compilation or installation (default 60, max 600)."
+                "Timeout tinh theo giay. Tang len cho lenh build/cai dat dai hon "
+                "(mac dinh = 60, toi da = 600)."
             ),
             minimum=1,
             maximum=600,
@@ -77,11 +77,11 @@ class ExecTool(Tool):
     @property
     def description(self) -> str:
         return (
-            "Execute a shell command and return its output. "
-            "Prefer read_file/write_file/edit_file over cat/echo/sed, "
-            "and grep/glob over shell find/grep. "
-            "Use -y or --yes flags to avoid interactive prompts. "
-            "Output is truncated at 10 000 chars; timeout defaults to 60s."
+            "Chay mot lenh shell va tra ve stdout/stderr. "
+            "Uu tien read_file/write_file/edit_file thay vi cat/echo/sed, "
+            "va uu tien grep/glob thay vi shell find/grep. "
+            "Them -y hoac --yes neu lenh co the hoi tuong tac. "
+            "Output se bi cat o 10 000 ky tu; timeout mac dinh la 60s."
         )
 
     @property

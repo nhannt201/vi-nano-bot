@@ -94,18 +94,18 @@ def _parse_page_range(pages: str, total: int) -> tuple[int, int]:
 
 @tool_parameters(
     tool_parameters_schema(
-        path=StringSchema("The file path to read"),
+        path=StringSchema("Duong dan tep can doc"),
         offset=IntegerSchema(
             1,
-            description="Line number to start reading from (1-indexed, default 1)",
+            description="Dong bat dau (danh so tu 1, mac dinh = 1)",
             minimum=1,
         ),
         limit=IntegerSchema(
             2000,
-            description="Maximum number of lines to read (default 2000)",
+            description="So dong toi da can doc (mac dinh = 2000)",
             minimum=1,
         ),
-        pages=StringSchema("Page range for PDF files, e.g. '1-5' (default: all, max 20 pages)"),
+        pages=StringSchema("Khoang trang PDF, vi du '1-5' (toi da 20 trang moi lan)"),
         required=["path"],
     )
 )
@@ -123,11 +123,11 @@ class ReadFileTool(_FsTool):
     @property
     def description(self) -> str:
         return (
-            "Read a file (text or image). Text output format: LINE_NUM|CONTENT. "
-            "Images return visual content for analysis. "
-            "Use offset and limit for large files. "
-            "Cannot read non-image binary files. "
-            "Reads exceeding ~128K chars are truncated."
+            "Doc tep van ban hoac hinh anh. Tep van ban tra ve theo dinh dang LINE|NOI_DUNG. "
+            "Hinh anh tra ve block de model phan tich. "
+            "Dung offset va limit khi tep lon. "
+            "Khong doc binary khac image. "
+            "Noi dung vuot ~128K ky tu se bi cat bot."
         )
 
     @property
@@ -260,8 +260,8 @@ class ReadFileTool(_FsTool):
 
 @tool_parameters(
     tool_parameters_schema(
-        path=StringSchema("The file path to write to"),
-        content=StringSchema("The content to write"),
+        path=StringSchema("Duong dan tep can ghi"),
+        content=StringSchema("Noi dung can ghi"),
         required=["path", "content"],
     )
 )
@@ -275,9 +275,8 @@ class WriteFileTool(_FsTool):
     @property
     def description(self) -> str:
         return (
-            "Write content to a file. Overwrites if the file already exists; "
-            "creates parent directories as needed. "
-            "For partial edits, prefer edit_file instead."
+            "Ghi noi dung vao tep. Neu tep da ton tai se ghi de, va tu tao thu muc cha neu can. "
+            "Neu chi sua mot phan nho, uu tien dung edit_file."
         )
 
     async def execute(self, path: str | None = None, content: str | None = None, **kwargs: Any) -> str:
@@ -568,10 +567,10 @@ def _find_match(content: str, old_text: str) -> tuple[str | None, int]:
 
 @tool_parameters(
     tool_parameters_schema(
-        path=StringSchema("The file path to edit"),
-        old_text=StringSchema("The text to find and replace"),
-        new_text=StringSchema("The text to replace with"),
-        replace_all=BooleanSchema(description="Replace all occurrences (default false)"),
+        path=StringSchema("Duong dan tep can sua"),
+        old_text=StringSchema("Doan van ban cu can tim"),
+        new_text=StringSchema("Doan van ban moi de thay the"),
+        replace_all=BooleanSchema(description="Thay tat ca vi tri khop (mac dinh = false)"),
         required=["path", "old_text", "new_text"],
     )
 )
@@ -588,10 +587,10 @@ class EditFileTool(_FsTool):
     @property
     def description(self) -> str:
         return (
-            "Edit a file by replacing old_text with new_text. "
-            "Tolerates minor whitespace/indentation differences and curly/straight quote mismatches. "
-            "If old_text matches multiple times, you must provide more context "
-            "or set replace_all=true. Shows a diff of the closest match on failure."
+            "Sua tep bang cach thay old_text thanh new_text. "
+            "Chap nhan sai khac nho ve khoang trang, thut le va kieu dau nhay. "
+            "Neu old_text khop nhieu lan, can bo sung them context hoac dat replace_all=true. "
+            "Neu that bai se hien diff cua doan gan nhat de sua lai."
         )
 
     @staticmethod
@@ -748,11 +747,11 @@ class EditFileTool(_FsTool):
 
 @tool_parameters(
     tool_parameters_schema(
-        path=StringSchema("The directory path to list"),
-        recursive=BooleanSchema(description="Recursively list all files (default false)"),
+        path=StringSchema("Duong dan thu muc can liet ke"),
+        recursive=BooleanSchema(description="Liet ke de quy (mac dinh = false)"),
         max_entries=IntegerSchema(
             200,
-            description="Maximum entries to return (default 200)",
+            description="So muc toi da can tra ve (mac dinh = 200)",
             minimum=1,
         ),
         required=["path"],
@@ -775,9 +774,9 @@ class ListDirTool(_FsTool):
     @property
     def description(self) -> str:
         return (
-            "List the contents of a directory. "
-            "Set recursive=true to explore nested structure. "
-            "Common noise directories (.git, node_modules, __pycache__, etc.) are auto-ignored."
+            "Liet ke noi dung thu muc. "
+            "Dat recursive=true neu can xem cau truc ben trong. "
+            "Cac thu muc nhieu nhieu nhu .git, node_modules, __pycache__ se tu dong bo qua."
         )
 
     @property

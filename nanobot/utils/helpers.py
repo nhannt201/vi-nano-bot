@@ -1,4 +1,4 @@
-"""Utility functions for nanobot."""
+"""Utility functions for low-vi-bot."""
 
 import base64
 import json
@@ -12,6 +12,8 @@ from typing import Any
 
 import tiktoken
 from loguru import logger
+
+from nanobot.branding import APP_NAME
 
 
 def strip_think(text: str) -> str:
@@ -401,45 +403,48 @@ def build_status_content(
     context_tokens_estimate: int,
     search_usage_text: str | None = None,
 ) -> str:
-    """Build a human-readable runtime status snapshot.
-    
-    Args:
-        search_usage_text: Optional pre-formatted web search usage string
-                           (produced by SearchUsageInfo.format()). When provided
-                           it is appended as an extra section.
-    """
+    """Tao thong tin runtime ngan gon, uu tien tieng Viet."""
+
     uptime_s = int(time.time() - start_time)
     uptime = (
         f"{uptime_s // 3600}h {(uptime_s % 3600) // 60}m"
         if uptime_s >= 3600
         else f"{uptime_s // 60}m {uptime_s % 60}s"
     )
-    last_in = last_usage.get("prompt_tokens", 0)
-    last_out = last_usage.get("completion_tokens", 0)
-    cached = last_usage.get("cached_tokens", 0)
+    prompt_tokens = last_usage.get("prompt_tokens", 0)
+    completion_tokens = last_usage.get("completion_tokens", 0)
+    cached_tokens = last_usage.get("cached_tokens", 0)
     ctx_total = max(context_window_tokens, 0)
     ctx_pct = int((context_tokens_estimate / ctx_total) * 100) if ctx_total > 0 else 0
-    ctx_used_str = f"{context_tokens_estimate // 1000}k" if context_tokens_estimate >= 1000 else str(context_tokens_estimate)
+    ctx_used_str = (
+        f"{context_tokens_estimate // 1000}k"
+        if context_tokens_estimate >= 1000
+        else str(context_tokens_estimate)
+    )
     ctx_total_str = f"{ctx_total // 1000}k" if ctx_total > 0 else "n/a"
-    token_line = f"\U0001f4ca Tokens: {last_in} in / {last_out} out"
-    if cached and last_in:
-        token_line += f" ({cached * 100 // last_in}% cached)"
+
+    token_line = f"Token vong cuoi: {prompt_tokens} vao / {completion_tokens} ra"
+    if cached_tokens and prompt_tokens:
+        token_line += f" ({cached_tokens * 100 // prompt_tokens}% cache)"
+
     lines = [
-        f"\U0001f408 nanobot v{version}",
-        f"\U0001f9e0 Model: {model}",
+        f"{APP_NAME} v{version}",
+        f"Mo hinh: {model}",
         token_line,
-        f"\U0001f4da Context: {ctx_used_str}/{ctx_total_str} ({ctx_pct}%)",
-        f"\U0001f4ac Session: {session_msg_count} messages",
-        f"\u23f1 Uptime: {uptime}",
+        f"Ngu canh uoc tinh: {ctx_used_str}/{ctx_total_str} ({ctx_pct}%)",
+        f"So tin trong session: {session_msg_count}",
+        f"Thoi gian chay: {uptime}",
     ]
     if search_usage_text:
         lines.append(search_usage_text)
-    return "\n".join(lines)    
+    return "\n".join(lines)
 
 
 def sync_workspace_templates(workspace: Path, silent: bool = False) -> list[str]:
-    """Sync bundled templates to workspace. Only creates missing files."""
+    """Dong bo bootstrap template vao workspace, chi tao file con thieu."""
+
     from importlib.resources import files as pkg_files
+
     try:
         tpl = pkg_files("nanobot") / "templates"
     except Exception:
@@ -449,7 +454,7 @@ def sync_workspace_templates(workspace: Path, silent: bool = False) -> list[str]
 
     added: list[str] = []
 
-    def _write(src, dest: Path):
+    def _write(src, dest: Path) -> None:
         if dest.exists():
             return
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -465,17 +470,9 @@ def sync_workspace_templates(workspace: Path, silent: bool = False) -> list[str]
 
     if added and not silent:
         from rich.console import Console
-        for name in added:
-            Console().print(f"  [dim]Created {name}[/dim]")
 
-    # Initialize git for memory version control
-    try:
-        from nanobot.utils.gitstore import GitStore
-        gs = GitStore(workspace, tracked_files=[
-            "SOUL.md", "USER.md", "memory/MEMORY.md",
-        ])
-        gs.init()
-    except Exception:
-        logger.warning("Failed to initialize git store for {}", workspace)
+        console = Console()
+        for name in added:
+            console.print(f"  [dim]Da tao {name}[/dim]")
 
     return added

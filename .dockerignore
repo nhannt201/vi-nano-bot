@@ -6,8 +6,12 @@ __pycache__
 dist/
 build/
 .git
+.github/
 .env
 .assets
-node_modules/
-bridge/dist/
+.pytest_cache/
+.ruff_cache/
+.venv/
+bridge/
+tests/
 workspace/

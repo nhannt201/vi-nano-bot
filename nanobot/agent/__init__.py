@@ -1,11 +1,10 @@
-"""Agent core module."""
+"""Agent core cho low-vi-bot."""
 
 from nanobot.agent.context import ContextBuilder
 from nanobot.agent.hook import AgentHook, AgentHookContext, CompositeHook
 from nanobot.agent.loop import AgentLoop
-from nanobot.agent.memory import Dream, MemoryStore
+from nanobot.agent.memory import MemoryStore
 from nanobot.agent.skills import SkillsLoader
-from nanobot.agent.subagent import SubagentManager
 
 __all__ = [
     "AgentHook",
@@ -13,8 +12,6 @@ __all__ = [
     "AgentLoop",
     "CompositeHook",
     "ContextBuilder",
-    "Dream",
     "MemoryStore",
     "SkillsLoader",
-    "SubagentManager",
 ]

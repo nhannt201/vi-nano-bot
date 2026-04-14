@@ -1,14 +1,15 @@
-"""
-nanobot - A lightweight AI agent framework
-"""
+"""low-vi-bot - fork gon cho Telegram + Ollama."""
+
+from __future__ import annotations
 
 from importlib.metadata import PackageNotFoundError, version as _pkg_version
 from pathlib import Path
 import tomllib
 
+from nanobot.branding import APP_LOGO, APP_NAME, PACKAGE_NAME_CANDIDATES
+
 
 def _read_pyproject_version() -> str | None:
-    """Read the source-tree version when package metadata is unavailable."""
     pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
     if not pyproject.exists():
         return None
@@ -17,15 +18,17 @@ def _read_pyproject_version() -> str | None:
 
 
 def _resolve_version() -> str:
-    try:
-        return _pkg_version("nanobot-ai")
-    except PackageNotFoundError:
-        # Source checkouts often import nanobot without installed dist-info.
-        return _read_pyproject_version() or "0.1.5"
+    for package_name in PACKAGE_NAME_CANDIDATES:
+        try:
+            return _pkg_version(package_name)
+        except PackageNotFoundError:
+            continue
+    return _read_pyproject_version() or "0.1.0"
 
 
 __version__ = _resolve_version()
-__logo__ = "🐈"
+__app_name__ = APP_NAME
+__logo__ = APP_LOGO
 
 from nanobot.nanobot import Nanobot, RunResult
 

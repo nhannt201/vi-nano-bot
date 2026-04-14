@@ -1,4 +1,4 @@
-"""Helpers for restart notification messages."""
+"""Helpers for restart notification messages in low-vi-bot."""
 
 from __future__ import annotations
 
@@ -6,9 +6,11 @@ import os
 import time
 from dataclasses import dataclass
 
-RESTART_NOTIFY_CHANNEL_ENV = "NANOBOT_RESTART_NOTIFY_CHANNEL"
-RESTART_NOTIFY_CHAT_ID_ENV = "NANOBOT_RESTART_NOTIFY_CHAT_ID"
-RESTART_STARTED_AT_ENV = "NANOBOT_RESTART_STARTED_AT"
+from nanobot.branding import PRIMARY_ENV_PREFIX
+
+RESTART_NOTIFY_CHANNEL_ENV = f"{PRIMARY_ENV_PREFIX}RESTART_NOTIFY_CHANNEL"
+RESTART_NOTIFY_CHAT_ID_ENV = f"{PRIMARY_ENV_PREFIX}RESTART_NOTIFY_CHAT_ID"
+RESTART_STARTED_AT_ENV = f"{PRIMARY_ENV_PREFIX}RESTART_STARTED_AT"
 
 
 @dataclass(frozen=True)
@@ -20,18 +22,20 @@ class RestartNotice:
 
 def format_restart_completed_message(started_at_raw: str) -> str:
     """Build restart completion text and include elapsed time when available."""
+
     elapsed_suffix = ""
     if started_at_raw:
         try:
             elapsed_s = max(0.0, time.time() - float(started_at_raw))
-            elapsed_suffix = f" in {elapsed_s:.1f}s"
+            elapsed_suffix = f" sau {elapsed_s:.1f}s"
         except ValueError:
             pass
-    return f"Restart completed{elapsed_suffix}."
+    return f"Khoi dong lai hoan tat{elapsed_suffix}."
 
 
 def set_restart_notice_to_env(*, channel: str, chat_id: str) -> None:
     """Write restart notice env values for the next process."""
+
     os.environ[RESTART_NOTIFY_CHANNEL_ENV] = channel
     os.environ[RESTART_NOTIFY_CHAT_ID_ENV] = chat_id
     os.environ[RESTART_STARTED_AT_ENV] = str(time.time())
@@ -39,6 +43,7 @@ def set_restart_notice_to_env(*, channel: str, chat_id: str) -> None:
 
 def consume_restart_notice_from_env() -> RestartNotice | None:
     """Read and clear restart notice env values once for this process."""
+
     channel = os.environ.pop(RESTART_NOTIFY_CHANNEL_ENV, "").strip()
     chat_id = os.environ.pop(RESTART_NOTIFY_CHAT_ID_ENV, "").strip()
     started_at_raw = os.environ.pop(RESTART_STARTED_AT_ENV, "").strip()
@@ -49,6 +54,7 @@ def consume_restart_notice_from_env() -> RestartNotice | None:
 
 def should_show_cli_restart_notice(notice: RestartNotice, session_id: str) -> bool:
     """Return True when a restart notice should be shown in this CLI session."""
+
     if notice.channel != "cli":
         return False
     if ":" in session_id:

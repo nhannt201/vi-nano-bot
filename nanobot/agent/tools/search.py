@@ -142,9 +142,9 @@ class GlobTool(_SearchTool):
     @property
     def description(self) -> str:
         return (
-            "Find files matching a glob pattern (e.g. '*.py', 'tests/**/test_*.py'). "
-            "Results are sorted by modification time (newest first). "
-            "Skips .git, node_modules, __pycache__, and other noise directories."
+            "Tim tep hoac thu muc theo glob pattern (vi du '*.py', 'src/**/test_*.py'). "
+            "Ket qua duoc sap xep theo thoi gian sua gan nhat. "
+            "Tu dong bo qua .git, node_modules, __pycache__ va thu muc nhieu nhieu khac."
         )
 
     @property
@@ -158,35 +158,35 @@ class GlobTool(_SearchTool):
             "properties": {
                 "pattern": {
                     "type": "string",
-                    "description": "Glob pattern to match, e.g. '*.py' or 'tests/**/test_*.py'",
+                    "description": "Glob pattern can tim, vi du '*.py' hoac 'src/**/test_*.py'",
                     "minLength": 1,
                 },
                 "path": {
                     "type": "string",
-                    "description": "Directory to search from (default '.')",
+                    "description": "Thu muc goc de bat dau tim (mac dinh = '.')",
                 },
                 "max_results": {
                     "type": "integer",
-                    "description": "Legacy alias for head_limit",
+                    "description": "Alias cu cho head_limit",
                     "minimum": 1,
                     "maximum": 1000,
                 },
                 "head_limit": {
                     "type": "integer",
-                    "description": "Maximum number of matches to return (default 250)",
+                    "description": "So ket qua toi da can tra ve (mac dinh = 250)",
                     "minimum": 0,
                     "maximum": 1000,
                 },
                 "offset": {
                     "type": "integer",
-                    "description": "Skip the first N matching entries before returning results",
+                    "description": "Bo qua N ket qua dau tien truoc khi tra ve",
                     "minimum": 0,
                     "maximum": 100000,
                 },
                 "entry_type": {
                     "type": "string",
                     "enum": ["files", "dirs", "both"],
-                    "description": "Whether to match files, directories, or both (default files)",
+                    "description": "Tim tep, thu muc, hoac ca hai (mac dinh = files)",
                 },
             },
             "required": ["pattern"],
@@ -262,10 +262,10 @@ class GrepTool(_SearchTool):
     @property
     def description(self) -> str:
         return (
-            "Search file contents with a regex pattern. "
-            "Default output_mode is files_with_matches (file paths only); "
-            "use content mode for matching lines with context. "
-            "Skips binary and files >2 MB. Supports glob/type filtering."
+            "Tim noi dung tep bang regex hoac plain text. "
+            "output_mode mac dinh la files_with_matches de tra ve danh sach tep. "
+            "Dung content neu can dong khop va context. "
+            "Bo qua tep binary va tep lon hon 2 MB. Ho tro loc theo glob/type."
         )
 
     @property
